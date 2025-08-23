@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rastreador de Ciclos do Remédio</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#140b2e">
+  <meta name="description" content="App simples para calcular e notificar ciclos de efeito de um remédio.">
+  <meta name="color-scheme" content="light dark">
+</head>
+<body>
+  <header class="container" style="display:none">
+    <h1>Rastreador de Ciclos do Remédio</h1>
+    <p class="muted">Clique quando você tomar o remédio. O app calcula os ciclos e agenda avisos.</p>
+    <p><span class="badge">Venvanse</span></p>
+  </header>
+
+  <main class="container" id="appRoot">
+    <section class="card hero" id="nowPanel" style="display:none">
+      <div class="hero-line"><span class="muted">Agora</span></div>
+      <div class="hero-primary" id="statusCycle">Pressione “Tomei o Venvanse agora”.</div>
+      <div class="hero-metrics">
+        <div class="metric">
+          <div class="metric-value" id="statusInto">—</div>
+          <div class="metric-label">no ciclo atual</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="statusNext">—</div>
+          <div class="metric-label" id="statusNextLabel">até o próximo marco</div>
+        </div>
+        <div class="metric conc">
+          <div class="metric-value"><span id="statusConcPct">0%</span></div>
+          <div class="metric-label">substância no corpo</div>
+          <div class="meter"><div class="meter-bar" id="statusConcBar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="hero-rec" id="statusRec">Dicas aparecerão aqui quando o cronograma estiver ativo.</div>
+    </section>
+
+    <section class="card" id="vizSection">
+      <div id="viz3d" class="viz3d" aria-label="Visualização 3D do ciclo">
+        <div id="threeMount" class="three-mount"></div>
+        <div id="hudOverlay" class="hud-overlay" aria-hidden="true" style="pointer-events:none"></div>
+        <div class="hud-hints">Arraste para orbitar • Scroll para zoom • Shift+arraste para mover</div>
+        <button id="toggleLeftPanel" class="overlay-btn left" title="Abrir painel">Painel</button>
+      </div>
+    </section>
+
+    <div id="leftPanel" class="sidepanel left" aria-hidden="true">
+      <div class="panel-content" id="leftPanelContent"></div>
+    </div>
+
+    <section class="card" id="controlsCard" style="display:none">
+      <div class="controls">
+        <div class="row two">
+          <button id="takeNowBtn" class="primary">Tomei o Venvanse agora</button>
+          <button id="cancelBtn" class="danger" title="Cancela todos os avisos agendados">Cancelar</button>
+          <button id="toggleDetailsBtn" title="Mostrar/ocultar detalhes">Ver detalhes</button>
+        </div>
+        <div class="row">
+          <label for="intakeAt">ou defina o horário de ingestão</label>
+          <input id="intakeAt" type="datetime-local" />
+          <button id="startAtBtn">Iniciar nesse horário</button>
+        </div>
+
+        <div class="row">
+          <label class="checkbox">
+            <input id="enableNotifications" type="checkbox" checked />
+            Habilitar notificações do sistema (quando permitido)
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="checkbox" title="Som junto das notificações">
+            <input id="enableSound" type="checkbox" /> Som nos avisos
+          </label>
+        </div>
+
+        <div class="row">
+          <label>Modelo de concentração:</label>
+          <label class="checkbox"><input type="radio" name="concModel" id="concModelLinear" checked /> Linear</label>
+          <label class="checkbox"><input type="radio" name="concModel" id="concModelHalf" /> Exponencial (meia-vida)</label>
+          <label for="halfLifeMin" class="checkbox">t½ (min): <input id="halfLifeMin" type="number" min="1" value="45" style="width:84px" /></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="messagesCard" hidden>
+      <h2>Mensagens por evento</h2>
+      <p class="muted small">Personalize os avisos exibidos no início e no fim de cada ciclo.</p>
+      <div id="messagesForm" class="messages-form"></div>
+      <div class="row end">
+        <button id="saveMessagesBtn">Salvar mensagens</button>
+      </div>
+    </section>
+
+    <section class="card" id="detailsCard" hidden>
+      <h2>Próximos eventos</h2>
+      <div class="table-wrapper">
+        <table id="scheduleTable">
+          <thead>
+            <tr>
+              <th>Evento</th>
+              <th>Horário</th>
+              <th>Fuso</th>
+              <th>Faltam</th>
+              <th>Notificar</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody">
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="container muted small">
+    <p>
+      Duração configurada: <strong>1h30 de início</strong> → <strong>3 ciclos de 4h</strong> → <strong>1h30 de decaimento</strong>.
+    </p>
+  </footer>
+
+  <script src="./main.js" type="module"></script>
+</body>
+</html>
+
+
