@@ -312,7 +312,7 @@ function scheduleNotifications(state, messages) {
       if (delay <= 0) continue;
       const id = g.id;
       const handle = setTimeout(() => {
-        const title = 'Venvanse: evento';
+        const title = 'Remédio: novo evento';
         const bodies = g.keys.map(k => messages[k]).filter(Boolean);
         const body = bodies.length ? bodies.join(' \u2022 ') : g.label;
         if (g.notify) notify(title, body);
@@ -325,7 +325,7 @@ function scheduleNotifications(state, messages) {
 }
 
 function handleTakeNow() {
-  const medicine = 'Venvanse';
+  const medicine = 'Remédio';
   const enabledNotifications = el.enableNotifications.checked;
   const messages = loadMessages();
   // Prevent starting if there is an active cycle
@@ -399,7 +399,7 @@ function init() {
       const baseMs = dt.getTime();
       const messages = loadMessages();
       const enabledNotifications = el.enableNotifications.checked;
-      buildAndRenderSchedule(baseMs, 'Venvanse', messages, enabledNotifications);
+      buildAndRenderSchedule(baseMs, 'Remédio', messages, enabledNotifications);
       showToast('Agendamentos criados a partir do horário informado.');
     });
   }
