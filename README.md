@@ -2,7 +2,7 @@
 
 Browser app that turns the effect timeline of an extended-release medication into a 3D helix you can orbit. You press one button when you take the dose; the app works out where you are in the cycle, how much of the substance is estimated to be active, and sends a notification at each phase change.
 
-The current profile is set up for Venvanse (lisdexamfetamine, an ADHD medication): 1h30 onset, three 4-hour cycles, 1h30 decay, about 15 hours in total. The UI is in Portuguese (pt-BR).
+The default profile models a long-acting, extended-release medication: 1h30 onset, three 4-hour cycles, 1h30 decay, about 15 hours in total. The UI is in Portuguese (pt-BR).
 
 **Live:** https://claytonbrgsdev.github.io/medication-cycles-tracker/
 
