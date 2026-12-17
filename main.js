@@ -60,6 +60,7 @@ let timeoutHandles = new Map(); // id -> timeoutId
 
 let three = null;
 let threeReady = false;
+let threeLoading = null; // pending import of three + OrbitControls
 
 // Helpers for cycle window and UI lock
 function cycleEndMsFromBase(baseMs){
@@ -462,28 +463,42 @@ init();
 // 3D Visualization (Three.js minimal donut timeline)
 function ensureThree() {
   if (three) return three;
-  // Lazy import using dynamic script tag for portability
-  // If already loaded (from cache), reuse
+  // Lazy-load three.js as ES modules (resolved through the import map in index.html).
+  // Reuse the namespace if it was already loaded.
   if (!window.THREE) {
-    const script = document.createElement('script');
-    script.src = 'https://unpkg.com/three@0.158.0/build/three.min.js';
-    script.async = true;
-    document.head.appendChild(script);
-    script.onload = () => {
-      three = setupThree();
-      threeReady = !!three;
-      if (!threeReady) showToast('Falha ao iniciar a visualização 3D.');
-      const st = loadState();
-      if (st) update3D(st);
-    };
-    script.onerror = () => {
-      showToast('Não foi possível carregar a visualização 3D.');
-    };
+    loadThree()
+      .then(() => {
+        three = setupThree();
+        threeReady = !!three;
+        if (!threeReady) showToast('Falha ao iniciar a visualização 3D.');
+        const st = loadState();
+        if (st) update3D(st);
+      })
+      .catch(() => {
+        showToast('Não foi possível carregar a visualização 3D.');
+      });
     return null;
   }
   three = setupThree();
   threeReady = !!three;
   return three;
+}
+
+function loadThree() {
+  if (threeLoading) return threeLoading;
+  threeLoading = import('three').then(async (mod) => {
+    // OrbitControls is optional: if it fails to load, setupThree keeps the built-in fallback controls.
+    let OrbitControls = null;
+    try {
+      ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
+    } catch (err) {
+      console.warn('OrbitControls indisponível, usando controles simples.', err);
+    }
+    window.THREE = { ...mod, OrbitControls };
+    return window.THREE;
+  });
+  threeLoading.catch(() => { threeLoading = null; });
+  return threeLoading;
 }
 
 function setupThree() {
@@ -862,32 +877,11 @@ function setupThree() {
   }
   let trailPtr = 0;
 
-  // OrbitControls (from CDN)
+  // OrbitControls (loaded with three in loadThree); falls back to minimal mouse controls
   let controls = null;
   function ensureControls() {
     if (controls) return;
-    const hasOrbit = THREE && THREE.OrbitControls;
-    if (hasOrbit) {
-      // OrbitControls available immediately
-      createControls();
-      return;
-    }
-    // Create immediate fallback so interactions work even if CDN fails/slow
     createControls();
-    // Try to lazy-load OrbitControls and upgrade when available
-    const s = document.createElement('script');
-    s.src = 'https://unpkg.com/three@0.158.0/examples/js/controls/OrbitControls.js';
-    s.onload = () => {
-      try {
-        if (controls && controls.type === 'fallback' && THREE && THREE.OrbitControls) {
-          // Dispose fallback listeners and upgrade to OrbitControls
-          if (typeof controls.dispose === 'function') controls.dispose();
-          controls = null;
-          createControls();
-        }
-      } catch {}
-    };
-    document.head.appendChild(s);
   }
   function createControls(){
     if (controls) return;
